@@ -20,7 +20,7 @@ top_dir=${my_path%/*}
 my_real_name=${my_path##*/}
 
 script_name="Uptime Kuma Down Watcher"
-script_version="1.1.0"
+script_version="1.1.1"
 installed_path="/opt/uptime-kuma-down-watcher"
 installed_script_path="${installed_path}/uptime-kuma-down-watcher.sh"
 installed_conf_path="${installed_path}/uptime-kuma-down-watcher.conf"
@@ -61,7 +61,7 @@ gotify_send_message() {
     priority: $priority"
 
 
-  gotify_response=$(curl -X 'POST' \
+  gotify_response=$(curl --max-time 10 -X 'POST' \
     "$gotify_url/message" \
     -H 'accept: application/json' \
     -H "X-Gotify-Key: $gotify_app_token" \
@@ -190,7 +190,7 @@ if [ "$1" = "test-notifications" ]; then
   exit 0
 fi
 
-if ! metrics=$(curl -f -u":$uptime_kuma_api_key" "${uptime_kuma_url}/metrics" 2> /dev/null); then
+if ! metrics=$(curl --max-time 10 -f -u":$uptime_kuma_api_key" "${uptime_kuma_url}/metrics" 2> /dev/null); then
   echo "Error(uptimekuma): error getting metrics at ${uptime_kuma_url}/metrics"
   echo "Sending error notification (if set up)"
   error_metrics_request_title="Error(uptimekuma)"
